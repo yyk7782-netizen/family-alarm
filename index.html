@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>우리 가족 공유 알림방</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --accent: #f59e0b;
+      --accent-bg: #fffbeb;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #1f2937;
+      --subtext: #6b7280;
+      --border: #e5e7eb;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 80px;
+      line-height: 1.45;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 13px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header h1 {
+      font-size: 17px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .user-badge {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.4);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .container { max-width: 600px; margin: 0 auto; padding: 12px; }
+
+    .pinned-box {
+      background: var(--accent-bg);
+      border: 1.5px solid #fcd34d;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .pinned-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+    .pinned-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #b45309;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .btn-small {
+      background: #f59e0b;
+      color: #fff;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .pinned-list { display: flex; flex-direction: column; gap: 6px; }
+    .pinned-item {
+      background: #fff;
+      padding: 8px 10px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      border-left: 4px solid #f59e0b;
+    }
+    .pinned-text-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 1;
+    }
+    .pinned-main {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 700;
+    }
+    .pinned-date {
+      font-size: 11.5px;
+      color: #6b7280;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .dday-badge {
+      background: #fef3c7;
+      color: #b45309;
+      font-weight: 700;
+      font-size: 11.5px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-del {
+      background: none;
+      border: none;
+      color: #9ca3af;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 2px 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      padding: 11px 8px;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      background: #e5e7eb;
+      color: var(--subtext);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    .cal-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 6px;
+    }
+    .cal-nav h2 {
+      font-size: 17px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .cal-nav button {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      gap: 4px;
+    }
+    .cal-dow {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--subtext);
+      padding-bottom: 6px;
+      white-space: nowrap;
+    }
+    .cal-dow:first-child { color: var(--danger); }
+    .cal-dow:last-child { color: var(--primary); }
+
+    .cal-day {
+      min-height: 50px;
+      border-radius: 10px;
+      padding: 4px 2px;
+      cursor: pointer;
+      border: 1px solid #eef0f2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #fafafa;
+    }
+    .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-day.today { border: 1.5px solid var(--primary); background: var(--primary-light); }
+    .cal-day.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .cal-day.selected .day-num { color: #fff !important; }
+    .day-num { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+    .sun { color: var(--danger); }
+    .sat { color: var(--primary); }
+    .mini-label {
+      font-size: 10px;
+      max-width: 40px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--primary);
+      padding: 1px 3px;
+      border-radius: 4px;
+    }
+    .cal-day.selected .mini-label { background: rgba(255,255,255,0.25); color: #fff; }
+
+    .section-head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .selected-date-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .memory-head-text {
+      min-width: 0;
+    }
+    .memory-head-title {
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+    .memory-head-sub {
+      font-size: 12px;
+      color: var(--subtext);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .gallery-picker-btn {
+      width: 100%;
+      padding: 14px 12px;
+      border: 2px dashed var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .selected-file-name {
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: var(--subtext);
+      word-break: break-all;
+    }
+
+    .memo-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .memo-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--subtext);
+      margin-bottom: 6px;
+    }
+    .memo-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+    .memo-title-text {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #111;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .author-tag {
+      display: inline-block;
+      color: #fff;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .memo-content { font-size: 14.5px; margin-bottom: 8px; white-space: pre-wrap; }
+    .alarm-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+    .alarm-badge {
+      background: #ecfdf5;
+      color: #059669;
+      border: 1px solid #a7f3d0;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .comment-box { background: #f9fafb; border-radius: 8px; padding: 8px; margin-top: 8px; }
+    .comment-list { font-size: 13px; margin-bottom: 6px; }
+    .comment-row { padding: 3px 0; border-bottom: 1px dashed #e5e7eb; }
+    .comment-row:last-child { border-bottom: none; }
+    .comment-input-row { display: flex; gap: 6px; }
+    .comment-input-row input {
+      flex: 1;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .memory-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+    .memory-media { width: 100%; max-height: 360px; object-fit: cover; background: #111; display: block; }
+    .memory-body { padding: 14px; }
+    .memory-when {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+    .memory-story { font-size: 14.5px; color: var(--text); margin-bottom: 10px; white-space: pre-wrap; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 200;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 16px;
+      padding: 18px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal h3 { font-size: 16.5px; margin-bottom: 12px; white-space: nowrap; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #374151; }
+    .form-group input[type="text"],
+    .form-group input[type="date"],
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    .checkbox-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #f3f4f6;
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .btn-cancel {
+      background: #e5e7eb;
+      color: #374151;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .empty-text { text-align: center; color: var(--subtext); font-size: 13.5px; padding: 18px 0; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🏡 우리 가족 알림방</h1>
+    <button type="button" class="user-badge" onclick="openProfileModal()">
+      <span id="currentUserDot" style="width:9px;height:9px;border-radius:50%;background:#fde047;display:inline-block;"></span>
+      <span id="currentUserName">내 이름 설정</span> ✎
+    </button>
+  </header>
+
+  <div class="container">
+    <section class="pinned-box">
+      <div class="pinned-header">
+        <div class="pinned-title">📌 고정 공유 알림방 (생일·중요일정)</div>
+        <button type="button" class="btn-small" onclick="openPinnedModal()">+ 고정 등록</button>
+      </div>
+      <div class="pinned-list" id="pinnedList"></div>
+    </section>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabCalBtn" onclick="switchTab('calendar')">📅 가족 공유 달력</button>
+      <button type="button" class="tab-btn" id="tabMemBtn" onclick="switchTab('memory')">🖼️ 기억 저장소</button>
+    </div>
+
+    <div id="calendarSection">
+      <div class="card">
+        <div class="cal-nav">
+          <button type="button" onclick="changeMonth(-1)">◀ 이전</button>
+          <h2 id="calMonthTitle">2026년 12월</h2>
+          <button type="button" onclick="changeMonth(1)">다음 ▶</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head-row">
+          <span class="selected-date-title" id="selectedDateLabel">2026년 12월 13일 일정</span>
+          <button type="button" class="btn-primary" onclick="openEventModal()">+ 일정/메모 남기기</button>
+        </div>
+        <div id="eventList"></div>
+      </div>
+    </div>
+
+    <div id="memorySection" style="display:none;">
+      <div class="card">
+        <div class="section-head-row" style="margin-bottom:0;">
+          <div class="memory-head-text">
+            <div class="memory-head-title">가족 추억 사진·영상 기록</div>
+            <div class="memory-head-sub">언제, 어떤 상황이었는지 함께 남겨보세요</div>
+          </div>
+          <button type="button" class="btn-primary" onclick="openMemoryModal()">+ 추억 올리기</button>
+        </div>
+      </div>
+      <div id="memoryList"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal">
+      <h3>👤 내 가족 호칭 설정</h3>
+      <div class="form-group">
+        <label>표시될 이름 (예: 큰아들, 둘째딸, 막내 등)</label>
+        <input type="text" id="inputUserName" placeholder="이름 또는 호칭 입력" />
+      </div>
+      <div class="form-group">
+        <label>내 이름표 색상</label>
+        <select id="inputUserColor">
+          <option value="#2563eb">파랑 (기본)</option>
+          <option value="#059669">초록</option>
+          <option value="#d97706">주황</option>
+          <option value="#7c3aed">보라</option>
+          <option value="#db2777">분홍</option>
+          <option value="#0891b2">청록</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeModal('profileModal')">취소</button>
+        <button type="button" class="btn-primary" onclick="saveProfile()">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="pinnedModal">
+    <div class="modal">
+      <h3>📌 상단 고정 알림 등록</h3>
+      <div class="form-group">
+        <label>내용 (예: 어머니 기일, 막내 생일, 추석 모임)</label>
+        <input type="text" id="inputPinnedTitle" placeholder="기억할 날짜 내용을 적어주세요" />
+      </div>
+      <div class="form-group">
+        <label>날짜 선택 (D-Day 자동 계산)</label>
+        <input type="date" id="inputPinnedDate" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeModal('pinnedModal')">취소</button>
+        <button type="button" class="btn-primary" onclick="savePinned()">고정 등록</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="eventModal">
+    <div class="modal">
+      <h3>📝 새 일정 및 공유 메모 등록</h3>
+      <div class="form-group">
+        <label>선택된 날짜</label>
+        <input type="date" id="inputEventDate" />
+      </div>
+      <div class="form-group">
+        <label>일정 제목 (달력에 짧게 표시)</label>
+        <input type="text" id="inputEventTitle" placeholder="예: 시골집 모임, 병원 진료" />
+      </div>
+      <div class="form-group">
+        <label>상세 메모 (가족 모두가 볼 내용)</label>
+        <textarea id="inputEventMemo" rows="3" placeholder="시간, 장소, 준비물 등 자세한 내용을 남겨주세요"></textarea>
+      </div>
+      <div class="form-group">
+        <label>🔔 가족 푸시 알림 설정</label>
+        <div class="checkbox-group">
+          <label class="checkbox-label"><input type="checkbox" value="등록 즉시 알림" checked /> 등록 즉시 알림</label>
+          <label class="checkbox-label"><input type="checkbox" value="1주일 전 알림" /> 1주일 전</label>
+          <label class="checkbox-label"><input type="checkbox" value="하루 전 알림" checked /> 하루 전</label>
+          <label class="checkbox-label"><input type="checkbox" value="1시간 전 알림" /> 1시간 전</label>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeModal('eventModal')">취소</button>
+        <button type="button" class="btn-primary" onclick="saveEvent()">등록하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="memoryModal">
+    <div class="modal">
+      <h3>🖼️ 가족 기억 저장소에 올리기</h3>
+      <div class="form-group">
+        <label>사진 또는 영상 선택</label>
+        <input type="file" id="inputMemoryFile" accept="image/*,video/*" style="display:none;" onchange="handleMemoryFileChange()" />
+        <button type="button" class="gallery-picker-btn" onclick="document.getElementById('inputMemoryFile').click()">
+          🖼️ 갤러리에서 사진·영상 고르기
+        </button>
+        <div class="selected-file-name" id="selectedFileName">선택된 파일 없음</div>
+      </div>
+      <div class="form-group">
+        <label>언제 찍었나요? (촬영 시기)</label>
+        <input type="text" id="inputMemoryWhen" placeholder="예: 2019년 추석 무렵, 작년 봄 가족여행" />
+      </div>
+      <div class="form-group">
+        <label>어떤 상황이었나요? (추억 기록)</label>
+        <textarea id="inputMemoryStory" rows="4" placeholder="사진 속 장소, 함께한 가족, 그날의 재미있었던 이야기를 적어주세요"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeModal('memoryModal')">취소</button>
+        <button type="button" class="btn-primary" onclick="saveMemory()">추억 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function safeLoad(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    let userProfile = safeLoad('fam_profile', { name: '가족구성원', color: '#2563eb' });
+    let pinnedItems = safeLoad('fam_pinned', [
+      { id: 1, title: '예시) 가족 정기 모임 날', date: '2026-12-25' }
+    ]);
+    let events = safeLoad('fam_events', []);
+    let memories = safeLoad('fam_memories', []);
+
+    const today = new Date();
+    let currentYear = today.getFullYear();
+    let currentMonth = today.getMonth();
+    let selectedDateStr = formatDate(today);
+
+    function formatDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function saveAll() {
+      try {
+        localStorage.setItem('fam_profile', JSON.stringify(userProfile));
+        localStorage.setItem('fam_pinned', JSON.stringify(pinnedItems));
+        localStorage.setItem('fam_events', JSON.stringify(events));
+        localStorage.setItem('fam_memories', JSON.stringify(memories));
+      } catch (e) {}
+    }
+
+    function updateProfileUI() {
+      document.getElementById('currentUserName').textContent = userProfile.name;
+      document.getElementById('currentUserDot').style.background = userProfile.color;
+    }
+
+    function openProfileModal() {
+      document.getElementById('inputUserName').value = userProfile.name;
+      document.getElementById('inputUserColor').value = userProfile.color;
+      document.getElementById('profileModal').classList.add('open');
+    }
+
+    function saveProfile() {
+      const name = document.getElementById('inputUserName').value.trim();
+      const color = document.getElementById('inputUserColor').value;
+      if (!name) return alert('이름을 입력해 주세요.');
+      userProfile = { name, color };
+      saveAll();
+      updateProfileUI();
+      closeModal('profileModal');
+    }
+
+    function switchTab(tab) {
+      const isCal = tab === 'calendar';
+      document.getElementById('calendarSection').style.display = isCal ? 'block' : 'none';
+      document.getElementById('memorySection').style.display = isCal ? 'none' : 'block';
+      document.getElementById('tabCalBtn').classList.toggle('active', isCal);
+      document.getElementById('tabMemBtn').classList.toggle('active', !isCal);
+    }
+
+    function calcDday(dateStr) {
+      if (!dateStr) return '';
+      const target = new Date(dateStr + 'T00:00:00');
+      const now = new Date(formatDate(new Date()) + 'T00:00:00');
+      const diff = Math.round((target - now) / (1000 * 60 * 60 * 24));
+      if (diff === 0) return 'D-Day';
+      if (diff > 0) return `D-${diff}`;
+      return `D+${Math.abs(diff)}`;
+    }
+
+    function renderPinned() {
+      const list = document.getElementById('pinnedList');
+      if (!pinnedItems.length) {
+        list.innerHTML = '<div style="font-size:13px; color:#92400e;">등록된 고정 알림이 없습니다.</div>';
+        return;
+      }
+      list.innerHTML = pinnedItems.map(item => `
+        <div class="pinned-item">
+          <div class="pinned-text-wrap">
+            <span class="dday-badge">${calcDday(item.date)}</span>
+            <span class="pinned-main">${item.title}</span>
+            <span class="pinned-date">(${item.date})</span>
+          </div>
+          <button type="button" class="btn-del" onclick="deletePinned(${item.id})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function openPinnedModal() {
+      document.getElementById('inputPinnedTitle').value = '';
+      document.getElementById('inputPinnedDate').value = selectedDateStr;
+      document.getElementById('pinnedModal').classList.add('open');
+    }
+
+    function savePinned() {
+      const title = document.getElementById('inputPinnedTitle').value.trim();
+      const date = document.getElementById('inputPinnedDate').value;
+      if (!title || !date) return alert('내용과 날짜를 모두 입력해 주세요.');
+      pinnedItems.push({ id: Date.now(), title, date });
+      saveAll();
+      renderPinned();
+      closeModal('pinnedModal');
+    }
+
+    function deletePinned(id) {
+      if (!confirm('이 고정 알림을 삭제할까요?')) return;
+      pinnedItems = pinnedItems.filter(i => i.id !== id);
+      saveAll();
+      renderPinned();
+    }
+
+    function changeMonth(delta) {
+      currentMonth += delta;
+      if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+      if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      document.getElementById('calMonthTitle').textContent = `${currentYear}년 ${currentMonth + 1}월`;
+      const grid = document.getElementById('calGrid');
+      const dows = ['일', '월', '화', '수', '목', '금', '토'];
+      let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+
+      const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+      const lastDate = new Date(currentYear, currentMonth + 1, 0).getDate();
+      const todayStr = formatDate(new Date());
+
+      for (let i = 0; i < firstDay; i++) {
+        html += `<div class="cal-day empty"></div>`;
+      }
+
+      for (let day = 1; day <= lastDate; day++) {
+        const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dayOfWeek = new Date(currentYear, currentMonth, day).getDay();
+        const dayEvents = events.filter(e => e.date === dateStr);
+
+        let cls = 'cal-day';
+        if (dateStr === todayStr) cls += ' today';
+        if (dateStr === selectedDateStr) cls += ' selected';
+
+        let numCls = 'day-num';
+        if (dayOfWeek === 0) numCls += ' sun';
+        if (dayOfWeek === 6) numCls += ' sat';
+
+        let labelHtml = '';
+        if (dayEvents.length > 0) {
+          labelHtml = `<div class="mini-label">${dayEvents[0].title}</div>`;
+          if (dayEvents.length > 1) {
+            labelHtml += `<div style="font-size:9px;">+${dayEvents.length - 1}</div>`;
+          }
+        }
+
+        html += `
+          <div class="${cls}" onclick="selectDate('${dateStr}')">
+            <span class="${numCls}">${day}</span>
+            ${labelHtml}
+          </div>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    function selectDate(dateStr) {
+      selectedDateStr = dateStr;
+      renderCalendar();
+      renderEvents();
+    }
+
+    function renderEvents() {
+      const [y, m, d] = selectedDateStr.split('-');
+      document.getElementById('selectedDateLabel').textContent = `${y}년 ${Number(m)}월 ${Number(d)}일 일정`;
+      const dayEvents = events.filter(e => e.date === selectedDateStr);
+      const list = document.getElementById('eventList');
+
+      if (!dayEvents.length) {
+        list.innerHTML = '<div class="empty-text">이 날짜에 등록된 메모가 없습니다.<br>위 버튼을 눌러 가족에게 알릴 일정을 남겨보세요!</div>';
+        return;
+      }
+
+      list.innerHTML = dayEvents.map(ev => `
+        <div class="memo-item">
+          <div class="memo-meta">
+            <div class="memo-title-wrap">
+              <span class="author-tag" style="background:${ev.color}">${ev.author}</span>
+              <span class="memo-title-text">${ev.title}</span>
+            </div>
+            <button type="button" class="btn-del" onclick="deleteEvent(${ev.id})">삭제</button>
+          </div>
+          <div class="memo-content">${ev.memo || '(상세 내용 없음)'}</div>
+          <div class="alarm-tags">
+            ${(ev.alarms || []).map(a => `<span class="alarm-badge">🔔 ${a}</span>`).join('')}
+          </div>
+          <div class="comment-box">
+            <div class="comment-list">
+              ${(ev.comments || []).map(c => `<div class="comment-row"><strong>${c.author}:</strong> ${c.text}</div>`).join('')}
+            </div>
+            <div class="comment-input-row">
+              <input type="text" id="cmt_${ev.id}" placeholder="가족 한마디 댓글 달기..." />
+              <button type="button" class="btn-primary" style="padding:6px 10px;" onclick="addEventComment(${ev.id})">등록</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openEventModal() {
+      document.getElementById('inputEventDate').value = selectedDateStr;
+      document.getElementById('inputEventTitle').value = '';
+      document.getElementById('inputEventMemo').value = '';
+      document.getElementById('eventModal').classList.add('open');
+    }
+
+    function saveEvent() {
+      const date = document.getElementById('inputEventDate').value;
+      const title = document.getElementById('inputEventTitle').value.trim();
+      const memo = document.getElementById('inputEventMemo').value.trim();
+      if (!date || !title) return alert('날짜와 일정 제목을 입력해 주세요.');
+
+      const checkedAlarms = Array.from(document.querySelectorAll('#eventModal input[type="checkbox"]:checked')).map(cb => cb.value);
+      events.push({
+        id: Date.now(),
+        date,
+        title,
+        memo,
+        author: userProfile.name,
+        color: userProfile.color,
+        alarms: checkedAlarms,
+        comments: []
+      });
+      selectedDateStr = date;
+      saveAll();
+      renderCalendar();
+      renderEvents();
+      closeModal('eventModal');
+    }
+
+    function deleteEvent(id) {
+      if (!confirm('이 일정을 삭제할까요?')) return;
+      events = events.filter(e => e.id !== id);
+      saveAll();
+      renderCalendar();
+      renderEvents();
+    }
+
+    function addEventComment(eventId) {
+      const input = document.getElementById(`cmt_${eventId}`);
+      const text = input.value.trim();
+      if (!text) return;
+      const target = events.find(e => e.id === eventId);
+      if (target) {
+        target.comments = target.comments || [];
+        target.comments.push({ author: userProfile.name, text });
+        saveAll();
+        renderEvents();
+      }
+    }
+
+    function openMemoryModal() {
+      document.getElementById('inputMemoryFile').value = '';
+      document.getElementById('selectedFileName').textContent = '선택된 파일 없음';
+      document.getElementById('inputMemoryWhen').value = '';
+      document.getElementById('inputMemoryStory').value = '';
+      document.getElementById('memoryModal').classList.add('open');
+    }
+
+    function handleMemoryFileChange() {
+      const fileInput = document.getElementById('inputMemoryFile');
+      const label = document.getElementById('selectedFileName');
+      if (fileInput.files && fileInput.files[0]) {
+        label.textContent = '선택됨: ' + fileInput.files[0].name;
+      } else {
+        label.textContent = '선택된 파일 없음';
+      }
+    }
+
+    function saveMemory() {
+      const fileInput = document.getElementById('inputMemoryFile');
+      const when = document.getElementById('inputMemoryWhen').value.trim();
+      const story = document.getElementById('inputMemoryStory').value.trim();
+      if (!fileInput.files || !fileInput.files[0]) return alert('사진 또는 영상을 선택해 주세요.');
+      if (!when || !story) return alert('언제 찍었는지와 어떤 상황이었는지 적어주세요.');
+
+      const file = fileInput.files[0];
+      const isVideo = file.type.startsWith('video/');
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        memories.unshift({
+          id: Date.now(),
+          mediaUrl: e.target.result,
+          isVideo,
+          when,
+          story,
+          author: userProfile.name,
+          color: userProfile.color,
+          comments: []
+        });
+        saveAll();
+        renderMemories();
+        closeModal('memoryModal');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderMemories() {
+      const list = document.getElementById('memoryList');
+      if (!memories.length) {
+        list.innerHTML = '<div class="card empty-text">아직 등록된 가족 추억이 없습니다.<br>소중한 가족 사진과 그날의 이야기를 첫 번째로 올려보세요!</div>';
+        return;
+      }
+      list.innerHTML = memories.map(m => `
+        <div class="memory-card">
+          ${m.isVideo
+            ? `<video class="memory-media" src="${m.mediaUrl}" controls></video>`
+            : `<img class="memory-media" src="${m.mediaUrl}" alt="가족사진" />`
+          }
+          <div class="memory-body">
+            <div class="memo-meta">
+              <span class="author-tag" style="background:${m.color}">${m.author} 올림</span>
+              <button type="button" class="btn-del" onclick="deleteMemory(${m.id})">삭제</button>
+            </div>
+            <div class="memory-when">🕰️ 촬영 시기: ${m.when}</div>
+            <div class="memory-story">${m.story}</div>
+            <div class="comment-box">
+              <div class="comment-list">
+                ${(m.comments || []).map(c => `<div class="comment-row"><strong>${c.author}:</strong> ${c.text}</div>`).join('')}
+              </div>
+              <div class="comment-input-row">
+                <input type="text" id="mcmt_${m.id}" placeholder="추억 한마디 남기기..." />
+                <button type="button" class="btn-primary" style="padding:6px 10px;" onclick="addMemoryComment(${m.id})">등록</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function deleteMemory(id) {
+      if (!confirm('이 추억 게시물을 삭제할까요?')) return;
+      memories = memories.filter(m => m.id !== id);
+      saveAll();
+      renderMemories();
+    }
+
+    function addMemoryComment(memId) {
+      const input = document.getElementById(`mcmt_${memId}`);
+      const text = input.value.trim();
+      if (!text) return;
+      const target = memories.find(m => m.id === memId);
+      if (target) {
+        target.comments = target.comments || [];
+        target.comments.push({ author: userProfile.name, text });
+        saveAll();
+        renderMemories();
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    renderPinned();
+    renderCalendar();
+    renderEvents();
+    renderMemories();
+    updateProfileUI();
+  </script>
+  <script src="firebase-sync.js"></script>
+</body>
+</html>
+

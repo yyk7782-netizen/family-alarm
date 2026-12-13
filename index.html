@@ -67,6 +67,7 @@
 
     .container { max-width: 600px; margin: 0 auto; padding: 12px; }
 
+    /* 상단 고정 공유 알림방 (줄바꿈 및 펼치기/접기 지원) */
     .pinned-box {
       background: var(--accent-bg);
       border: 1.5px solid #fcd34d;
@@ -101,46 +102,71 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .pinned-list { display: flex; flex-direction: column; gap: 6px; }
+    .pinned-list { display: flex; flex-direction: column; gap: 8px; }
     .pinned-item {
       background: #fff;
-      padding: 8px 10px;
-      border-radius: 8px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13.5px;
+      border-left: 4px solid #f59e0b;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .pinned-top-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-      font-size: 13.5px;
-      border-left: 4px solid #f59e0b;
     }
-    .pinned-text-wrap {
+    .pinned-badge-group {
       display: flex;
       align-items: center;
-      gap: 5px;
-      min-width: 0;
-      flex: 1;
-    }
-    .pinned-main {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      font-weight: 700;
+      gap: 6px;
+      flex-wrap: wrap;
     }
     .pinned-date {
-      font-size: 11.5px;
+      font-size: 12px;
       color: #6b7280;
-      white-space: nowrap;
-      flex-shrink: 0;
+      font-weight: 600;
     }
     .dday-badge {
       background: #fef3c7;
       color: #b45309;
       font-weight: 700;
       font-size: 11.5px;
-      padding: 2px 6px;
+      padding: 2px 7px;
       border-radius: 6px;
       white-space: nowrap;
-      flex-shrink: 0;
+    }
+    .pinned-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .pinned-line-row {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #1f2937;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      line-height: 1.4;
+    }
+    .pinned-toggle-btn {
+      align-self: flex-start;
+      background: #fef3c7;
+      color: #92400e;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
     }
     .btn-del {
       background: none;
@@ -264,14 +290,8 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .memory-head-text {
-      min-width: 0;
-    }
-    .memory-head-title {
-      font-weight: 700;
-      font-size: 15px;
-      white-space: nowrap;
-    }
+    .memory-head-text { min-width: 0; }
+    .memory-head-title { font-weight: 700; font-size: 15px; white-space: nowrap; }
     .memory-head-sub {
       font-size: 12px;
       color: var(--subtext);
@@ -357,7 +377,7 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .memo-content { font-size: 14.5px; margin-bottom: 8px; white-space: pre-wrap; }
+    .memo-content { font-size: 14.5px; margin-bottom: 8px; white-space: pre-wrap; word-break: keep-all; }
     .alarm-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
     .alarm-badge {
       background: #ecfdf5;
@@ -429,6 +449,8 @@
     .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #374151; }
     .form-group input[type="text"],
     .form-group input[type="date"],
+    .form-group input[type="time"],
+    .form-group input[type="number"],
     .form-group textarea,
     .form-group select {
       width: 100%;
@@ -437,18 +459,112 @@
       border-radius: 10px;
       font-size: 14px;
     }
-    .checkbox-group { display: flex; flex-wrap: wrap; gap: 6px; }
-    .checkbox-label {
-      display: inline-flex;
+
+    /* 메모 다음 칸(줄) 내리기 도구바 */
+    .textarea-helper-bar {
+      display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 4px;
-      background: #f3f4f6;
-      padding: 6px 9px;
+      margin-top: 6px;
+      gap: 8px;
+    }
+    .helper-hint {
+      font-size: 11.5px;
+      color: var(--subtext);
+    }
+    .btn-newline {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+      padding: 6px 10px;
       border-radius: 8px;
-      font-size: 12.5px;
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
+
+    /* 자유 알림 설정 UI */
+    .alarm-builder {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .alarm-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .choice-chip {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .choice-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .custom-inline-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .custom-inline-row input[type="number"] {
+      width: 74px;
+      padding: 7px 8px;
+      text-align: center;
+    }
+    .custom-inline-row input[type="time"] {
+      flex: 1;
+      padding: 7px 8px;
+    }
+    .btn-add-alarm {
+      width: 100%;
+      background: #10b981;
+      color: #fff;
+      border: none;
+      padding: 9px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .selected-alarm-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .selected-alarm-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #6ee7b7;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .selected-alarm-pill button {
+      background: none;
+      border: none;
+      color: #059669;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
     .btn-cancel {
       background: #e5e7eb;
@@ -521,6 +637,7 @@
     </div>
   </div>
 
+  <!-- 프로필 모달 -->
   <div class="modal-backdrop" id="profileModal">
     <div class="modal">
       <h3>👤 내 가족 호칭 설정</h3>
@@ -546,16 +663,25 @@
     </div>
   </div>
 
+  <!-- 상단 고정 공유 알림 등록 모달 (여러 줄 칸 이동 + 자유 알림 선택 지원) -->
   <div class="modal-backdrop" id="pinnedModal">
     <div class="modal">
-      <h3>📌 상단 고정 알림 등록</h3>
+      <h3>📌 상단 고정 공유 메모 등록</h3>
       <div class="form-group">
-        <label>내용 (예: 어머니 기일, 막내 생일, 추석 모임)</label>
-        <input type="text" id="inputPinnedTitle" placeholder="기억할 날짜 내용을 적어주세요" />
+        <label>가족 공유 메모 내용 (한 칸씩 내려가며 작성)</label>
+        <textarea id="inputPinnedTitle" rows="4" placeholder="첫 번째 줄 내용을 적고 아래 '다음 칸 내리기'를 누르면 다음 칸으로 내려갑니다.&#10;예) 어머니 기일 모임&#10;오전 11시 시골집 집결"></textarea>
+        <div class="textarea-helper-bar">
+          <span class="helper-hint">엔터 또는 오른쪽 버튼으로 칸 이동</span>
+          <button type="button" class="btn-newline" onclick="insertNextLine('inputPinnedTitle')">↵ 다음 칸(줄) 내리기</button>
+        </div>
       </div>
       <div class="form-group">
-        <label>날짜 선택 (D-Day 자동 계산)</label>
+        <label>기준 날짜 선택 (D-Day 자동 계산)</label>
         <input type="date" id="inputPinnedDate" />
+      </div>
+      <div class="form-group">
+        <label>🔔 원하는 알림 시점 자유 설정 (여러 개 추가 가능)</label>
+        <div class="alarm-builder" id="pinnedAlarmBuilder"></div>
       </div>
       <div class="modal-actions">
         <button type="button" class="btn-cancel" onclick="closeModal('pinnedModal')">취소</button>
@@ -564,6 +690,7 @@
     </div>
   </div>
 
+  <!-- 달력 일정 및 메모 등록 모달 -->
   <div class="modal-backdrop" id="eventModal">
     <div class="modal">
       <h3>📝 새 일정 및 공유 메모 등록</h3>
@@ -576,17 +703,16 @@
         <input type="text" id="inputEventTitle" placeholder="예: 시골집 모임, 병원 진료" />
       </div>
       <div class="form-group">
-        <label>상세 메모 (가족 모두가 볼 내용)</label>
-        <textarea id="inputEventMemo" rows="3" placeholder="시간, 장소, 준비물 등 자세한 내용을 남겨주세요"></textarea>
+        <label>상세 메모 (한 칸씩 내리며 작성)</label>
+        <textarea id="inputEventMemo" rows="4" placeholder="시간, 장소, 준비물 등을 한 줄씩 내려가며 적어주세요"></textarea>
+        <div class="textarea-helper-bar">
+          <span class="helper-hint">엔터 또는 버튼으로 다음 칸 이동</span>
+          <button type="button" class="btn-newline" onclick="insertNextLine('inputEventMemo')">↵ 다음 칸(줄) 내리기</button>
+        </div>
       </div>
       <div class="form-group">
-        <label>🔔 가족 푸시 알림 설정</label>
-        <div class="checkbox-group">
-          <label class="checkbox-label"><input type="checkbox" value="등록 즉시 알림" checked /> 등록 즉시 알림</label>
-          <label class="checkbox-label"><input type="checkbox" value="1주일 전 알림" /> 1주일 전</label>
-          <label class="checkbox-label"><input type="checkbox" value="하루 전 알림" checked /> 하루 전</label>
-          <label class="checkbox-label"><input type="checkbox" value="1시간 전 알림" /> 1시간 전</label>
-        </div>
+        <label>🔔 가족 알림 시점 자유 설정 (일주일 전 · 하루 전 · 당일 오전 6시 등)</label>
+        <div class="alarm-builder" id="eventAlarmBuilder"></div>
       </div>
       <div class="modal-actions">
         <button type="button" class="btn-cancel" onclick="closeModal('eventModal')">취소</button>
@@ -595,6 +721,7 @@
     </div>
   </div>
 
+  <!-- 기억 저장소 모달 -->
   <div class="modal-backdrop" id="memoryModal">
     <div class="modal">
       <h3>🖼️ 가족 기억 저장소에 올리기</h3>
@@ -633,10 +760,11 @@
 
     let userProfile = safeLoad('fam_profile', { name: '가족구성원', color: '#2563eb' });
     let pinnedItems = safeLoad('fam_pinned', [
-      { id: 1, title: '예시) 가족 정기 모임 날', date: '2026-12-25' }
+      { id: 1, title: '예시) 가족 정기 모임 날\n오전 11시 시골집에서 다 같이 식사합니다', date: '2026-12-25', alarms: ['일주일 전 오전 09:00', '당일 오전 06:00'] }
     ]);
     let events = safeLoad('fam_events', []);
     let memories = safeLoad('fam_memories', []);
+    let expandedPinnedIds = {};
 
     const today = new Date();
     let currentYear = today.getFullYear();
@@ -657,6 +785,149 @@
         localStorage.setItem('fam_events', JSON.stringify(events));
         localStorage.setItem('fam_memories', JSON.stringify(memories));
       } catch (e) {}
+    }
+
+    /* 커서 위치에서 바로 다음 칸(줄)으로 내리는 도우미 */
+    function insertNextLine(textareaId) {
+      const ta = document.getElementById(textareaId);
+      if (!ta) return;
+      const start = ta.selectionStart ?? ta.value.length;
+      const end = ta.selectionEnd ?? ta.value.length;
+      const before = ta.value.substring(0, start);
+      const after = ta.value.substring(end);
+      ta.value = before + '\n' + after;
+      ta.focus();
+      const nextPos = start + 1;
+      ta.setSelectionRange(nextPos, nextPos);
+    }
+
+    /* 자유 알림 시점 & 시간 빌더 상태 */
+    const alarmStates = {
+      pinned: { dayPreset: '7', customDays: '7', timePreset: '09:00', customTime: '06:00', list: [] },
+      event: { dayPreset: '1', customDays: '1', timePreset: '09:00', customTime: '06:00', list: ['등록 즉시 알림', '하루 전 오전 09:00'] }
+    };
+
+    function formatKoreanTime(hhmm) {
+      if (!hhmm) return '';
+      const [hStr, mStr] = hhmm.split(':');
+      const h = Number(hStr);
+      const period = h < 12 ? '오전' : '오후';
+      const hour12 = h === 0 ? 12 : (h > 12 ? h - 12 : h);
+      return mStr === '00' ? `${period} ${hour12}시` : `${period} ${hour12}시 ${Number(mStr)}분`;
+    }
+
+    function renderAlarmBuilder(type) {
+      const containerId = type === 'pinned' ? 'pinnedAlarmBuilder' : 'eventAlarmBuilder';
+      const box = document.getElementById(containerId);
+      const st = alarmStates[type];
+
+      const dayOptions = [
+        { key: 'now', label: '등록 즉시' },
+        { key: '7', label: '일주일 전' },
+        { key: '3', label: '3일 전' },
+        { key: '1', label: '하루 전' },
+        { key: '0', label: '당일' },
+        { key: 'custom', label: '직접 일수 입력' }
+      ];
+
+      const timeOptions = [
+        { key: '06:00', label: '오전 6시' },
+        { key: '09:00', label: '오전 9시' },
+        { key: '12:00', label: '낮 12시' },
+        { key: '18:00', label: '오후 6시' },
+        { key: 'custom', label: '원하는 시간 직접 선택' }
+      ];
+
+      box.innerHTML = `
+        <div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:5px;">1) 며칠 전에 알릴까요?</div>
+        <div class="alarm-chip-row">
+          ${dayOptions.map(opt => `
+            <button type="button" class="choice-chip ${st.dayPreset === opt.key ? 'active' : ''}"
+              onclick="setAlarmDayPreset('${type}', '${opt.key}')">${opt.label}</button>
+          `).join('')}
+        </div>
+        ${st.dayPreset === 'custom' ? `
+          <div class="custom-inline-row">
+            <input type="number" min="1" max="365" value="${st.customDays}"
+              onchange="alarmStates['${type}'].customDays = this.value" />
+            <span style="font-size:13px;font-weight:600;">일 전 알림</span>
+          </div>
+        ` : ''}
+
+        ${st.dayPreset !== 'now' ? `
+          <div style="font-size:12px;font-weight:700;color:#475569;margin:6px 0 5px;">2) 몇 시에 알릴까요?</div>
+          <div class="alarm-chip-row">
+            ${timeOptions.map(opt => `
+              <button type="button" class="choice-chip ${st.timePreset === opt.key ? 'active' : ''}"
+                onclick="setAlarmTimePreset('${type}', '${opt.key}')">${opt.label}</button>
+            `).join('')}
+          </div>
+          ${st.timePreset === 'custom' ? `
+            <div class="custom-inline-row">
+              <span style="font-size:12.5px;font-weight:600;white-space:nowrap;">시간 선택:</span>
+              <input type="time" value="${st.customTime}"
+                onchange="alarmStates['${type}'].customTime = this.value" />
+            </div>
+          ` : ''}
+        ` : ''}
+
+        <button type="button" class="btn-add-alarm" onclick="addCustomAlarm('${type}')">
+          + 선택한 조건으로 알림 추가하기
+        </button>
+
+        <div class="selected-alarm-list">
+          ${st.list.length
+            ? st.list.map((item, idx) => `
+                <span class="selected-alarm-pill">
+                  🔔 ${item}
+                  <button type="button" onclick="removeCustomAlarm('${type}', ${idx})">✕</button>
+                </span>
+              `).join('')
+            : '<span style="font-size:12px;color:#64748b;">추가된 알림이 없습니다. 위에서 시점과 시간을 고른 뒤 추가해 주세요.</span>'
+          }
+        </div>
+      `;
+    }
+
+    function setAlarmDayPreset(type, key) {
+      alarmStates[type].dayPreset = key;
+      renderAlarmBuilder(type);
+    }
+
+    function setAlarmTimePreset(type, key) {
+      alarmStates[type].timePreset = key;
+      renderAlarmBuilder(type);
+    }
+
+    function addCustomAlarm(type) {
+      const st = alarmStates[type];
+      let label = '';
+
+      if (st.dayPreset === 'now') {
+        label = '등록 즉시 알림';
+      } else {
+        let dayText = '';
+        if (st.dayPreset === '7') dayText = '일주일 전';
+        else if (st.dayPreset === '3') dayText = '3일 전';
+        else if (st.dayPreset === '1') dayText = '하루 전';
+        else if (st.dayPreset === '0') dayText = '당일';
+        else if (st.dayPreset === 'custom') {
+          const d = Math.max(1, parseInt(st.customDays || '1', 10));
+          dayText = `${d}일 전`;
+        }
+        const rawTime = st.timePreset === 'custom' ? (st.customTime || '06:00') : st.timePreset;
+        label = `${dayText} ${formatKoreanTime(rawTime)}`;
+      }
+
+      if (!st.list.includes(label)) {
+        st.list.push(label);
+      }
+      renderAlarmBuilder(type);
+    }
+
+    function removeCustomAlarm(type, idx) {
+      alarmStates[type].list.splice(idx, 1);
+      renderAlarmBuilder(type);
     }
 
     function updateProfileUI() {
@@ -698,27 +969,66 @@
       return `D+${Math.abs(diff)}`;
     }
 
+    function togglePinnedExpand(id) {
+      expandedPinnedIds[id] = !expandedPinnedIds[id];
+      renderPinned();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     function renderPinned() {
       const list = document.getElementById('pinnedList');
       if (!pinnedItems.length) {
         list.innerHTML = '<div style="font-size:13px; color:#92400e;">등록된 고정 알림이 없습니다.</div>';
         return;
       }
-      list.innerHTML = pinnedItems.map(item => `
-        <div class="pinned-item">
-          <div class="pinned-text-wrap">
-            <span class="dday-badge">${calcDday(item.date)}</span>
-            <span class="pinned-main">${item.title}</span>
-            <span class="pinned-date">(${item.date})</span>
+      list.innerHTML = pinnedItems.map(item => {
+        const lines = String(item.title || '')
+          .split(/\r?\n/)
+          .map(l => l.trim())
+          .filter(Boolean);
+        const isExpanded = !!expandedPinnedIds[item.id];
+        const visibleLines = isExpanded ? lines : lines.slice(0, 2);
+        const hasMore = lines.length > 2;
+
+        return `
+          <div class="pinned-item">
+            <div class="pinned-top-row">
+              <div class="pinned-badge-group">
+                <span class="dday-badge">${calcDday(item.date)}</span>
+                <span class="pinned-date">${item.date}</span>
+              </div>
+              <button type="button" class="btn-del" onclick="deletePinned(${item.id})">✕ 삭제</button>
+            </div>
+            <div class="pinned-lines">
+              ${visibleLines.map(line => `<div class="pinned-line-row">${escapeHtml(line)}</div>`).join('')}
+            </div>
+            ${hasMore ? `
+              <button type="button" class="pinned-toggle-btn" onclick="togglePinnedExpand(${item.id})">
+                ${isExpanded ? '▲ 내용 접기' : `▼ 전체 내용 펼치기 (+${lines.length - 2}칸 더 있음)`}
+              </button>
+            ` : ''}
+            ${(item.alarms && item.alarms.length) ? `
+              <div class="alarm-tags" style="margin-bottom:0;">
+                ${item.alarms.map(a => `<span class="alarm-badge">🔔 ${escapeHtml(a)}</span>`).join('')}
+              </div>
+            ` : ''}
           </div>
-          <button type="button" class="btn-del" onclick="deletePinned(${item.id})">✕</button>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function openPinnedModal() {
       document.getElementById('inputPinnedTitle').value = '';
       document.getElementById('inputPinnedDate').value = selectedDateStr;
+      alarmStates.pinned.list = ['일주일 전 오전 9시', '당일 오전 6시'];
+      renderAlarmBuilder('pinned');
       document.getElementById('pinnedModal').classList.add('open');
     }
 
@@ -726,7 +1036,12 @@
       const title = document.getElementById('inputPinnedTitle').value.trim();
       const date = document.getElementById('inputPinnedDate').value;
       if (!title || !date) return alert('내용과 날짜를 모두 입력해 주세요.');
-      pinnedItems.push({ id: Date.now(), title, date });
+      pinnedItems.push({
+        id: Date.now(),
+        title,
+        date,
+        alarms: [...alarmStates.pinned.list]
+      });
       saveAll();
       renderPinned();
       closeModal('pinnedModal');
@@ -775,7 +1090,7 @@
 
         let labelHtml = '';
         if (dayEvents.length > 0) {
-          labelHtml = `<div class="mini-label">${dayEvents[0].title}</div>`;
+          labelHtml = `<div class="mini-label">${escapeHtml(dayEvents[0].title)}</div>`;
           if (dayEvents.length > 1) {
             labelHtml += `<div style="font-size:9px;">+${dayEvents.length - 1}</div>`;
           }
@@ -812,18 +1127,18 @@
         <div class="memo-item">
           <div class="memo-meta">
             <div class="memo-title-wrap">
-              <span class="author-tag" style="background:${ev.color}">${ev.author}</span>
-              <span class="memo-title-text">${ev.title}</span>
+              <span class="author-tag" style="background:${ev.color}">${escapeHtml(ev.author)}</span>
+              <span class="memo-title-text">${escapeHtml(ev.title)}</span>
             </div>
             <button type="button" class="btn-del" onclick="deleteEvent(${ev.id})">삭제</button>
           </div>
-          <div class="memo-content">${ev.memo || '(상세 내용 없음)'}</div>
+          <div class="memo-content">${escapeHtml(ev.memo || '(상세 내용 없음)')}</div>
           <div class="alarm-tags">
-            ${(ev.alarms || []).map(a => `<span class="alarm-badge">🔔 ${a}</span>`).join('')}
+            ${(ev.alarms || []).map(a => `<span class="alarm-badge">🔔 ${escapeHtml(a)}</span>`).join('')}
           </div>
           <div class="comment-box">
             <div class="comment-list">
-              ${(ev.comments || []).map(c => `<div class="comment-row"><strong>${c.author}:</strong> ${c.text}</div>`).join('')}
+              ${(ev.comments || []).map(c => `<div class="comment-row"><strong>${escapeHtml(c.author)}:</strong> ${escapeHtml(c.text)}</div>`).join('')}
             </div>
             <div class="comment-input-row">
               <input type="text" id="cmt_${ev.id}" placeholder="가족 한마디 댓글 달기..." />
@@ -838,6 +1153,8 @@
       document.getElementById('inputEventDate').value = selectedDateStr;
       document.getElementById('inputEventTitle').value = '';
       document.getElementById('inputEventMemo').value = '';
+      alarmStates.event.list = ['등록 즉시 알림', '하루 전 오전 9시'];
+      renderAlarmBuilder('event');
       document.getElementById('eventModal').classList.add('open');
     }
 
@@ -847,7 +1164,6 @@
       const memo = document.getElementById('inputEventMemo').value.trim();
       if (!date || !title) return alert('날짜와 일정 제목을 입력해 주세요.');
 
-      const checkedAlarms = Array.from(document.querySelectorAll('#eventModal input[type="checkbox"]:checked')).map(cb => cb.value);
       events.push({
         id: Date.now(),
         date,
@@ -855,7 +1171,7 @@
         memo,
         author: userProfile.name,
         color: userProfile.color,
-        alarms: checkedAlarms,
+        alarms: [...alarmStates.event.list],
         comments: []
       });
       selectedDateStr = date;
@@ -946,14 +1262,14 @@
           }
           <div class="memory-body">
             <div class="memo-meta">
-              <span class="author-tag" style="background:${m.color}">${m.author} 올림</span>
+              <span class="author-tag" style="background:${m.color}">${escapeHtml(m.author)} 올림</span>
               <button type="button" class="btn-del" onclick="deleteMemory(${m.id})">삭제</button>
             </div>
-            <div class="memory-when">🕰️ 촬영 시기: ${m.when}</div>
-            <div class="memory-story">${m.story}</div>
+            <div class="memory-when">🕰️ 촬영 시기: ${escapeHtml(m.when)}</div>
+            <div class="memory-story">${escapeHtml(m.story)}</div>
             <div class="comment-box">
               <div class="comment-list">
-                ${(m.comments || []).map(c => `<div class="comment-row"><strong>${c.author}:</strong> ${c.text}</div>`).join('')}
+                ${(m.comments || []).map(c => `<div class="comment-row"><strong>${escapeHtml(c.author)}:</strong> ${escapeHtml(c.text)}</div>`).join('')}
               </div>
               <div class="comment-input-row">
                 <input type="text" id="mcmt_${m.id}" placeholder="추억 한마디 남기기..." />
@@ -998,4 +1314,3 @@
   <script src="firebase-sync.js"></script>
 </body>
 </html>
-
